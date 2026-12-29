@@ -1,34 +1,44 @@
-# 跨领域示例与决策记录
+# Examples and decision record
 
-以下均为假设案例。按项目的具体任务选择证据，无需使用统一分数或额外平台。
+These examples are hypothetical. Choose evidence that fits the task. You can use your existing tools without combining every outcome into a single score.
 
-## 服务性能
+## Service performance
 
-某接口完成请求的延迟下降，但一部分慢请求改为提前超时。先用所有发起请求核对正确完成率、超时和重试成本，再比较相同负载下的尾延迟。将冷缓存和热缓存分开。若原记录只包含成功请求，先补齐请求总量，再判断是否有收益。
+An API endpoint now responds faster to requests that complete. Some slow requests also time out sooner.
 
-## 交互体验
+Count every request sent. Check the share that completed correctly, how many timed out, and the cost of retries. Then compare tail latency under the same load. Report cold and warm cache results separately. If the original logs cover only successful requests, recover the total request count before judging the change.
 
-用户说「导出太麻烦」，目前没有埋点。先请代表性用户在无提示条件下完成一次导出，观察他们能否找到入口、选对范围、找到文件并确认内容。让评审者按相同标准记录独立完成、需要帮助或结果错误，并记下具体卡点。按钮点击次数只帮助定位问题。原型评审尚不能证明上线后的效果。
+## User experience
 
-## 公共 SDK
+Users say, "Exporting is too much work." The product has no usage tracking yet.
 
-某项优化减少了内存分配，但调用方可能依赖旧版返回对象的独立性。选一个会修改返回对象的调用方和一个并发读取的调用方，用安装后的两个包分别执行相同用例。把数据互不污染列为硬性约束。若新实现更快却改变了已承诺的语义，单列不兼容变更，不按透明优化采用。
+Ask representative users to export data without hints. Watch whether they can find the export option, select the right data, locate the file, and verify its contents. Have reviewers use the same criteria to record whether each user succeeded on their own, needed help, or got the wrong result. Note exactly where users got stuck. Use click counts only to help locate those problems. A prototype review alone cannot establish how the change will perform after launch.
 
-## 有随机性的生成系统
+## Public SDK
 
-用户反馈摘要遗漏关键限制条件。按任务类别整理匿名样例，事先标明必须保留的事实和允许的措辞差异。固定输入与依赖版本，让评审者在不知道版本的情况下交错评阅多次输出，同时检查新编造的内容。模型与模板同时变化时，先评价整体方案，单独归因需要追加对照。
+An optimization reduces memory allocations. Callers may rely on the SDK returning an independent object on each call.
 
-## 如何检验研发方法也变好了
+Choose one caller that modifies a returned object and another that reads results concurrently. Install each package version and run the same cases against both. Require that changes to one result leave every other result untouched. If the faster implementation breaks that guarantee, report it separately as a breaking change and rule it out as a drop-in optimization.
 
-团队准备把过去抓到兼容性问题的测试移到昂贵集成测试之前。可先记录它对一组未参与规则设计的后续变更会怎样判断，同时照常执行原有验收。比较更早发现的真实问题、误拦的正常改动、漏掉的回归和额外耗时。若只对原来的一个案例有效，将该案例保留为回归测试，避免把它推广成通用筛选条件。
+## Generative systems
 
-## 一轮结束时建议留下什么
+Users report that summaries omit important constraints. Group anonymized examples by task type. For each example, specify in advance which facts the summary must preserve and how much the wording can vary.
 
-| 记录项 | 需要能回答的问题 |
-|---|---|
-| 目标与保护条件 | 谁要完成什么任务，什么情况下一票否决？ |
-| 基线与证据 | 用什么版本、输入和条件复现，原始证据在哪里？ |
-| 假设与选择 | 改了什么，为什么选它，什么结果会否定假设？ |
-| 对照结果 | 哪些案例变好、变差、未变或未测，复跑方法和成本如何？ |
-| 决定与边界 | 建议、实际采用状态、适用范围和回退方法分别是什么？ |
-| 下一轮 | 哪个反例要保护，哪条经验还需要独立验证？ |
+Keep inputs and dependency versions fixed. Generate several summaries per input with each version, then interleave the outputs and hide the version labels from reviewers. Have reviewers check for both omissions and invented details. If the model and prompt template changed together, evaluate the combination first. Run additional comparisons before attributing the result to either change.
+
+## Evaluating a change to the development process
+
+A test once caught a compatibility bug. The team wants to move it ahead of an expensive integration suite.
+
+Try the test on later changes that played no part in designing the rule. Record which changes it would block while continuing to run the usual acceptance checks. Compare the results to see which bugs the test caught earlier, which valid changes it would have blocked, which regressions it missed, and how much time it added. If the test only catches the original case, keep it as a regression test for that case alone.
+
+## Decision record
+
+| Item | Questions to answer |
+| --- | --- |
+| Goal and hard constraints | Who needs to do what? What would rule out the change? |
+| Baseline and evidence | Which version, inputs, and conditions reproduce the baseline? Where is the raw evidence? |
+| Hypothesis and choice | What changed? Why choose this approach? What result would disprove the hypothesis? |
+| Comparison | Which cases improved, regressed, stayed the same, or went untested? How can someone repeat the comparison, and at what cost? |
+| Decision and scope | What do you recommend? What has actually been adopted? Where does it apply? How can you roll it back? |
+| Next iteration | Which counterexample should become a regression test? Which lesson still needs independent verification? |

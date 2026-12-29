@@ -1,49 +1,51 @@
 ---
 name: eval-driven-evolution
-description: 用评测驱动软件演进和研发方法的递归自我改进（RSI）。适合从用户反馈、故障、运行记录或性能数据中寻找改进方向，建立可复用的验收标准，比较候选版本，判断改动是否值得保留，并改进下一轮研发方法。适用于服务、SDK、算法、交互和 AI 应用。已有明确修复办法的一次性修改无需引入整套实验流程。
+description: Use evaluations to improve software and the development process itself. Use this skill to turn feedback, failures, traces, or benchmarks into testable hypotheses, design acceptance criteria, compare versions, and decide which changes to keep. Suitable for services, SDKs, algorithms, user interfaces, and AI applications. Skip the full workflow for a one-off edit with a known fix.
 ---
 
-# 评测驱动的软件演进
+# Eval-Driven Evolution
 
-围绕一个用户可感知的结果组织每轮工作。先明确什么证据能改变决策，再投入实现成本。保留有效能力、失败经验，以及能让下一轮更快作出判断的方法。
+Focus each iteration on an outcome users care about. Decide what evidence would change your recommendation before investing in implementation. Preserve working behavior, lessons from failures, and ways to make the next decision faster.
 
-## 先确定本轮要作出的决定
+## Identify the decision
 
-- 按用户要求从诊断、提出方案、实施已选方案、验证已有改动或回顾研发方法中的任一环节进入。利用已有计划和授权，避免重复询问。用户要求只分析时，给出证据、判断和建议后停下。
-- 读取相关项目约定、已有测试、版本记录和过去的失败。将项目专属的命令、组件、数据划分、风险限制和审批流程留在项目中。可直接使用现有工具和文档，无需搭建新平台。
-- 对新问题，明确受影响的人、要完成的任务、可调整的范围、不可牺牲的能力和时间或资源边界。只询问会改变选择且无法从现有材料得到的信息。
-- 尚无可运行版本时，用代表性任务和反例定义第一版验收条件。首次测量建立基线。如果只有设想，交付可验证的计划，明确尚无实测结果。
+- Start where the user needs help. Diagnose a failure, propose options, implement a chosen approach, evaluate an existing change, or review the development process. Reuse prior decisions and approvals. For analysis-only requests, stop after reporting evidence, conclusions, and recommendations.
+- Read the project's guidance, tests, version history, and relevant past failures. Keep project-specific commands, components, data splits, risk limits, and approval rules in the project. Use existing tools and records where possible.
+- For a new problem, identify the affected users, their task, what can change, what must keep working, and the available time and resources. Ask only for missing information that would affect the decision.
+- If nothing runs yet, use representative tasks and counterexamples to define initial acceptance criteria. The first measurement establishes the baseline. For a concept, deliver a testable plan and label its predictions as unverified.
 
-## 把目标变成可检验的判断
+## Define what would count as an improvement
 
-1. 选一个最接近用户目的的主要结果。写清计量单位、方向、分母、失败如何计入，以及多大变化值得采用。无法量化时，用可观察的行为、代表性样例和一致的人工评审标准。事先说明争议如何处理。
-2. 指定必须保护的能力。选取典型成功案例、边界条件和以往回归。区分绝不能违反的约束与允许权衡的成本。问一句「即使得分上升，用户在哪种情况下仍然更糟？」用答案补充验收条件。
-3. 确认对照版本、输入、数据分布、配置、依赖和运行环境。给所用证据标明来源。区分用于找问题的样本、用于防回归的样本和独立验收材料。若反复根据验收结果调优，说明独立性已受影响。
-4. 没有足够的失败证据时，先设计最便宜的复现或观测。基线缺失、测量方法改变、样本太少或关键条件未知时，明确哪些比较仍有意义，哪些因果判断尚不能成立。
+1. Choose a primary outcome that reflects the user's goal. Specify the unit, direction, denominator, treatment of failures, and smallest gain worth adopting. For qualitative outcomes, define observable behavior, representative examples, a common review rubric, and a way to resolve disagreements.
+2. Identify capabilities to protect. Include typical successes, edge cases, and past regressions. Separate hard constraints from costs the user is willing to trade off. Ask, "How could users be worse off even if the score improved?" Turn the answer into an acceptance check.
+3. Record the baseline version, inputs, data distribution, configuration, dependencies, environment, and sources of evidence. Distinguish diagnostic examples, regression cases, and independent acceptance data. Disclose when repeated tuning has compromised the independence of an evaluation.
+4. When evidence is scarce, start with the least costly observation or reproduction that could resolve the question. If the baseline is missing, measurement changed, samples are sparse, or key conditions are unknown, state which comparisons remain useful and which causal claims the evidence cannot support.
 
-需要起步示例或简短的记录格式时，读 [跨领域示例与决策记录](references/examples.md)。
+For worked examples or a short reporting format, see [Examples and decision record](references/examples.md).
 
-## 让方案彼此可区分
+## Distinguish competing explanations
 
-- 从具体失败回溯到最早可观察的差异。分别写出观察事实、可能的机制、竞争解释和可以推翻判断的证据。辨别问题来自实现、依赖、输入、环境还是评测本身。优先寻找能区分这些解释的一次小测试。
-- 当方向尚未确定且用户希望选择时，默认给出三个机制不同的可行方案。用同一组标准比较改动位置、预期影响、代价、风险、可能退化的能力和最小验证。推荐一个并说明什么证据会让你改选。证据只支持更少路线时，说明缺口，避免凑数。遵守用户约定的选案流程。
-- 已经选择或明确委托自主迭代时，在授权范围内继续。方向待人决定时停在决策点。未获授权的生产变更、外部数据发送、付费实验和发布须另行处理。
+- Trace a concrete failure back to the earliest observable difference. Separate observations from hypotheses. Consider the implementation, dependencies, inputs, environment, and evaluation itself. Identify evidence that could disprove each plausible explanation. Prefer a small test that can distinguish them.
+- When the user wants a choice and the direction is open, offer three feasible approaches based on different mechanisms by default. Compare the affected components, expected benefits, costs, risks, potential regressions, and smallest useful test for each. Recommend one and say what would change your choice. If fewer approaches are credible, explain the gap.
+- Follow the user's decision process. Proceed within scope when the user has chosen an approach or delegated iteration. Pause at any decision reserved for the user. Check authorization before production changes, external data transfers, paid experiments, or releases.
 
-## 实施和验证
+## Implement and evaluate
 
-- 改动尽量小且可以撤销。保留基线和复现方式，优先沿用稳定接口、原有构建和测试机制。涉及 SDK 时分别记录实现、包版本、依赖与实际装配配置，并检查已有调用方。
-- 先验证假设所预测的局部变化，再验证完整用户任务与受保护案例。尽量只改变一个因素，必须联合改动时只对组合效果下结论。评测规则若需调整，单独说明并按新口径重测双方。
-- 在可行时用相同输入配对比较。外部服务、随机性、缓存或顺序会影响结果时，安排重复、交错顺序或分组报告。若动作改变了后续输入，历史记录只能支持分歧之前的判断，后续结果要重新执行或另取有效证据。
-- 报告改善、退步、未变和未完成的案例，保留关键样本、分母、波动与成本。区分技术故障、真实任务失败和未测项目。避免由局部收益推断整体收益，也避免将假设或模拟数据写成实测结果。
+- Keep changes small and reversible. Preserve the baseline and a way to reproduce it. Reuse stable interfaces, builds, and tests. For SDKs, record the implementation, package version, dependencies, and actual runtime configuration separately. Check existing callers.
+- Test the local effect predicted by the hypothesis, then the complete user task and protected cases. Vary one factor at a time where practical. If several factors must change together, attribute results to the combination. If evaluation rules change, document the change separately and remeasure both versions under the new rules.
+- Pair runs on the same inputs when possible. Where external services, randomness, caches, or order matter, repeat trials, interleave versions, or report groups separately. If a different action changes later inputs, replay can locate the first divergence. Obtain fresh observations to judge what happens next.
+- Report improvements, regressions, ties, and incomplete cases. Include key examples, denominators, variability, and cost. Distinguish infrastructure failures, actual task failures, and untested cases. Keep local findings separate from end-to-end results. Label estimates, simulations, and live measurements clearly.
 
-## 决定是否保留
+## Decide what to keep
 
-依据事先约定的标准给出「建议采用」「继续验证」「不建议采用」或「证据不足」，说明最关键的理由。验证通过、设为默认和正式发布是独立决定。未经授权不改变线上行为，也不覆盖他人的改动。
+Apply the agreed criteria. Recommend adoption, further testing, or rejection, or explain why the evidence is insufficient. Give the decisive reason. Treat passing evaluation, changing defaults, and releasing as separate decisions. Respect deployment permissions and preserve other people's changes.
 
-达到本轮目标、触及预算或约束、需要人工选择，或继续重复无法获得新证据时停止。概括当前最可信的版本与剩余风险。下一步应能消除明确的不确定性。
+Stop when the goal is met, a budget or constraint is reached, a human decision is due, or repetition would add no evidence. Identify the best-supported version and remaining risks. Tie any proposed next step to a specific uncertainty.
 
-## 改进下一轮研发方法
+## Improve the evaluation process
 
-在项目已有记录中保留可复核的结论。只读任务把记录附在回复中。下一轮先检查这条结论的适用条件是否仍成立。
+Record a reproducible conclusion in the project's existing records. For read-only work, include it in the response. Before reusing a finding, check whether its assumptions still hold.
 
-若本轮暴露出重复失败、错误归因或昂贵的无效验证，提出一项针对研发流程的改进，例如将一个反例加入快速检查。用后续独立案例比较发现回归所需时间、漏检、误判或验证成本。记录哪些情况下应撤销这项规则。保留独立验收标准，避免因研究方法改变而降低产品要求。修改共享规则或技能本身应遵循原有授权范围。
+Apply recursive self-improvement (RSI) to the development process. When an iteration exposes repeated failures, incorrect attribution, or expensive tests that yield little evidence, propose one change to the workflow. For example, turn a counterexample into a fast regression check.
+
+Test that change on later, independent cases. Compare time to detect regressions, missed failures, false alarms, or evaluation cost. Specify when to retire the new rule. Preserve independent acceptance criteria and product requirements. Follow the existing approval process before modifying shared rules or this skill.

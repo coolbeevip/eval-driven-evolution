@@ -1,74 +1,77 @@
 # Eval-Driven Evolution
 
-**评测驱动的软件演进** · An agent skill for testing whether a software change actually helps users.
+An agent skill for testing whether a software change actually helps users.
 
-让 AI 从一次真实失败中提出改进假设，设计可比较的实验，并说明哪些改动值得保留。每轮结束时，再看能否用更少的时间和成本发现下一次退步。
+Start with a failure, a user complaint, or an idea for a new feature. Define what success looks like, compare alternatives, and decide which change to keep. Use what you learn to catch the next regression sooner.
 
-[技能定义](skills/eval-driven-evolution/SKILL.md) · [跨领域示例](skills/eval-driven-evolution/references/examples.md) · [决策记录模板](skills/eval-driven-evolution/references/examples.md#一轮结束时建议留下什么)
+[Skill instructions](skills/eval-driven-evolution/SKILL.md) | [Examples](skills/eval-driven-evolution/references/examples.md) | [Decision record](skills/eval-driven-evolution/references/examples.md#decision-record)
 
-## 先看一个例子
+## Would you ship this change?
 
-> 自动对账的错误率下降了 60%，可以全量切换吗？
+> Our automated reconciliation error rate fell by 60%. Should we roll out the new version to everyone?
 
-假设两个版本各处理了 10,000 笔订单。
+Suppose each version processes 10,000 orders.
 
-| 观察项 | 原版本 | 候选版本 |
+| Measure | Baseline | Candidate |
 | --- | ---: | ---: |
-| 自动完成 | 9,800 笔 | 8,000 笔 |
-| 自动完成中的错账 | 49 笔 | 16 笔 |
-| 自动完成中的错误率 | 0.50% | 0.20% |
-| 转人工处理 | 200 笔 | 2,000 笔 |
+| Orders reconciled automatically | 9,800 | 8,000 |
+| Errors among automatically reconciled orders | 49 | 16 |
+| Error rate on those orders | 0.50% | 0.20% |
+| Orders sent for manual review | 200 | 2,000 |
 
-自动完成的错误率确实下降了 60%，同时转人工的订单增加到原来的 10 倍。假如候选版本同时改了匹配规则和转人工门槛，仅凭这张表还无法判断哪项改动起作用。
+The reported 60% drop is accurate. The manual review queue also grew tenfold. If the candidate changed both the matching rules and the threshold for manual review, these figures alone cannot tell us which change helped.
 
-**此时建议暂缓切换。** 用同一批已核对的订单，交叉测试新旧规则与门槛。在相同自动完成率下比较规则，再按全部订单衡量最终错账、处理成本和等待时间。以后每次报告错误率，同时展示自动完成率，减少重复误判。
+**Hold the rollout.** Test all four combinations of old and new rules and thresholds on the same verified orders. Compare matching accuracy at equal automation rates. Then measure final errors, cost, and wait time across all orders, including those reviewed by hand.
 
-## 安装
+For future evaluations, report the automation rate alongside the error rate. That small change makes the trade-off visible at a glance.
 
-通过 [Skills CLI](https://github.com/vercel-labs/skills) 添加到支持 Agent Skills 的开发工具。
+## Install
+
+Use the [Skills CLI](https://github.com/vercel-labs/skills) with a development tool that supports Agent Skills.
 
 ```sh
 npx skills add coolbeevip/eval-driven-evolution --skill eval-driven-evolution
 ```
 
-也可以直接在 Codex 中发送以下请求。
+You can also ask Codex to install the skill directly.
 
 ```text
-$skill-installer 从 https://github.com/coolbeevip/eval-driven-evolution/tree/main/skills/eval-driven-evolution 安装这个技能。
+$skill-installer Install the skill from https://github.com/coolbeevip/eval-driven-evolution/tree/main/skills/eval-driven-evolution
 ```
 
-## 在 Codex 中使用
+## Try it in Codex
 
-**尚无数据，先设计验收。**
+### Define acceptance criteria before you have data
 
 ```text
-$eval-driven-evolution 我正在设计一个导出功能。还没有用户数据，
-请用真实任务定义第一版的验收标准，列出容易被忽略的失败案例。
+$eval-driven-evolution I'm designing an export feature and have no usage
+data yet. Define acceptance criteria around realistic user tasks and
+identify failures that would be easy to overlook.
 ```
 
-**已有失败，先选方向。**
+### Investigate a regression before choosing a fix
 
 ```text
-$eval-driven-evolution 分析这次回归，找出最早能观察到的差异。
-给我三个机制不同的方案，说明代价、风险和验证方法，等我选择后再改代码。
+$eval-driven-evolution Find the earliest observable difference in this
+regression. Give me three distinct approaches, their costs and risks,
+and a test for each. Wait for my choice before editing code.
 ```
 
-**方向已定，实施并验证。**
+### Implement a chosen change and verify it
 
 ```text
-$eval-driven-evolution 按已选方案优化 SDK 的内存开销。
-保留现有 API 和调用语义，比较改动前后的资源消耗及兼容性，先不发布。
+$eval-driven-evolution Apply the agreed change to reduce SDK memory use.
+Preserve the public API and existing behavior. Compare memory use and
+compatibility before and after the change. Do not publish a release.
 ```
 
-## 让下一轮研发也受益
+## What each iteration leaves behind
 
-一次迭代可以留下两类成果。
+- **A product decision.** Record which user tasks improved, which regressed, and where evidence is still missing. Include enough detail to reproduce the result and roll back the change.
+- **A better way to evaluate the next change.** Turn a newly discovered failure into a candidate regression check. Test it on independent cases and track detection time, false alarms, missed failures, and added cost.
 
-- **产品改进**。明确哪些用户任务变好、哪些退步、哪些仍缺证据，并记录如何复现和回退。
-- **研发方法改进**。把新发现的反例变成候选回归检查。用后续独立案例验证能否更早发现问题，同时记录误判、漏检和额外成本。
+The skill works with your project's existing tools and conventions. You choose the goals, trade-offs, and scope of work. Passing an evaluation, changing a default, and publishing a release are separate decisions.
 
-技能沿用项目现有工具和约定。用户决定优化目标、取舍和授权范围。评测通过、切换默认版本和正式发布分别判断。
+## Contributing
 
-## 维护
-
-核心流程放在 [SKILL.md](skills/eval-driven-evolution/SKILL.md)。提交改进时，建议附一个脱敏或虚构的任务，说明原流程在哪个判断上出错，以及如何验证新规则不会妨碍其他场景。产品专用的指标、路径和审批要求由使用方项目维护。
+The core workflow lives in [SKILL.md](skills/eval-driven-evolution/SKILL.md). When proposing a change, include a sanitized or fictional task that shows where the existing guidance led to a poor decision. Explain how to test the proposed rule in another setting. Keep product-specific metrics, paths, and approval requirements in the projects that use the skill.
