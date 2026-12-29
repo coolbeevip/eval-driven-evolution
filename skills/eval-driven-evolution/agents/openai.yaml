@@ -1,0 +1,4 @@
+interface:
+  display_name: "评测驱动的软件演进"
+  short_description: "从真实失败提出可验证的改进方案，用对照实验检查收益和能力退化"
+  default_prompt: "使用 $eval-driven-evolution 分析最近的失败，复核目标与对照条件，给我三个有取舍的方案，等我选择后再实施。"
